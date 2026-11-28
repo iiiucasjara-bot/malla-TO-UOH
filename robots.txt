@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://iiiucasjara-bot.github.io/malla-TO-UOH/sitemap.xml
