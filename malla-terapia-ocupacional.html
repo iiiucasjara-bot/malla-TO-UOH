@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Malla Interactiva — Terapia Ocupacional UOH</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(154px, 1fr)) minmax(205px, 1.3fr);
+      gap: 10px;
+      min-width: 1400px;
+    }
+    .course-card {
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+    .course-card:hover {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 m-0">
+  <div class="max-w-[1720px] mx-auto space-y-3">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">Malla Curricular — Terapia Ocupacional (UOH)</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Sistema SCT-Chile (1 SCT = 27 h) • Prerrequisitos cargados hasta 3° Semestre (4° a 10° pendientes)
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 min-w-[160px]">
+          <div class="text-xs text-[var(--muted-foreground)]">Avance Total</div>
+          <div id="kpi-avance" class="text-base font-bold tabular-nums">0%</div>
+          <div class="w-full h-1.5 bg-[var(--border)] rounded-full overflow-hidden mt-1">
+            <div id="progress-fill" class="h-full bg-[var(--primary)] rounded-full transition-all duration-200" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 min-w-[110px]">
+          <div class="text-xs text-[var(--muted-foreground)]">SCT Aprobados</div>
+          <div id="kpi-sct" class="text-base font-bold tabular-nums">0 / 300</div>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 min-w-[100px]">
+          <div class="text-xs text-[var(--muted-foreground)]">Ramos</div>
+          <div id="kpi-ramos" class="text-base font-bold tabular-nums">0 / 60</div>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 min-w-[115px]">
+          <div class="text-xs text-[var(--muted-foreground)]">Cursando</div>
+          <div id="kpi-cursando" class="text-base font-bold tabular-nums">0 (0 SCT)</div>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-2 min-w-[95px]">
+          <div class="text-xs text-[var(--muted-foreground)]">Disponibles</div>
+          <div id="kpi-disponibles" class="text-base font-bold tabular-nums">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="search" type="search" placeholder="Buscar asignatura..."
+          class="bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] rounded-lg px-3 py-1.5 text-xs min-w-[200px] outline-none focus:border-[var(--primary)]" />
+        <div id="area-pills" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="mode-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+          Modo: Marcar estado
+        </button>
+        <button id="reset-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:border-[var(--error)] cursor-pointer">
+          Reiniciar
+        </button>
+      </div>
+    </section>
+
+    <!-- Legend -->
+    <div class="flex flex-wrap items-center gap-4 px-1 text-xs text-[var(--muted-foreground)]">
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded border border-[var(--success)] bg-[var(--success)]/20 inline-block"></span> Aprobado (✓)
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded border border-[var(--primary)] bg-[var(--primary)]/20 inline-block"></span> Cursando (•)
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded border border-[var(--border)] bg-[var(--card)] inline-block"></span> Disponible
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded border border-[var(--border)] bg-[var(--content)] opacity-60 inline-block"></span> Bloqueado (🔒)
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded border-2 border-[var(--warning)] inline-block"></span> Prerrequisitos
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded border-2 border-[var(--link)] inline-block"></span> Ramos que desbloquea
+      </span>
+    </div>
+
+    <!-- Main Workspace -->
+    <main id="workspace" class="grid grid-cols-1 gap-3 items-start">
+      <div class="overflow-x-auto pb-2">
+        <div id="board" class="board-grid"></div>
+      </div>
+      <aside id="inspector" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3"></aside>
+    </main>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] px-3.5 py-2 rounded-lg text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script>
+    const MALLA_DATA = {
+      totalSct: 300,
+      areas: {
+        to: { nombre: "Disciplinar TO", varColor: "var(--chart-1)" },
+        practica: { nombre: "Prácticas e Internado", varColor: "var(--chart-2)" },
+        ciencias: { nombre: "Ciencias y Salud", varColor: "var(--chart-3)" },
+        sociedad: { nombre: "Sociedad y Gestión", varColor: "var(--chart-4)" },
+        investigacion: { nombre: "Investigación", varColor: "var(--chart-5)" },
+        formacion: { nombre: "Inglés / CFG / Electivo", varColor: "var(--chart-6)" }
+      },
+      semestres: [
+        { id: 1, label: "1° Semestre", year: 1 },
+        { id: 2, label: "2° Semestre", year: 1 },
+        { id: 3, label: "3° Semestre", year: 2 },
+        { id: 4, label: "4° Semestre", year: 2 },
+        { id: 5, label: "5° Semestre", year: 3 },
+        { id: 6, label: "6° Semestre", year: 3 },
+        { id: 7, label: "7° Semestre", year: 4 },
+        { id: 8, label: "8° Semestre", year: 4 },
+        { id: 9, label: "9° y 10° Sem.", year: 5 }
+      ],
+      ramos: [
+        // 1° Semestre
+        { id: "s1-principios-1", nombre: "Principios y fundamentos de TO 1", semestre: 1, sct: 6, area: "to", prereqs: [] },
+        { id: "s1-habilidades-1", nombre: "Habilidades profesionales 1", semestre: 1, sct: 5, area: "to", prereqs: [] },
+        { id: "s1-etica", nombre: "Ética y Bioética", semestre: 1, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s1-matematicas", nombre: "Matemáticas y Bioestadística", semestre: 1, sct: 5, area: "ciencias", prereqs: [] },
+        { id: "s1-biologia", nombre: "Biología", semestre: 1, sct: 5, area: "ciencias", prereqs: [] },
+        { id: "s1-sociedad-1", nombre: "Sociedad y Salud 1", semestre: 1, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s1-cfg", nombre: "CFG", semestre: 1, sct: 3, area: "formacion", prereqs: [] },
+
+        // 2° Semestre
+        { id: "s2-principios-2", nombre: "Principios y fundamentos de TO 2", semestre: 2, sct: 7, area: "to", prereqs: ["s1-principios-1"] },
+        { id: "s2-habilidades-2", nombre: "Habilidades profesionales 2", semestre: 2, sct: 5, area: "to", prereqs: ["s1-habilidades-1"] },
+        { id: "s2-anatomia", nombre: "Anatomía", semestre: 2, sct: 6, area: "ciencias", prereqs: [] },
+        { id: "s2-bioquimica", nombre: "Bioquímica", semestre: 2, sct: 5, area: "ciencias", prereqs: ["s1-biologia"] },
+        { id: "s2-histologia", nombre: "Histología y Embriología", semestre: 2, sct: 4, area: "ciencias", prereqs: ["s1-biologia"] },
+        { id: "s2-sociedad-2", nombre: "Sociedad y Salud 2", semestre: 2, sct: 3, area: "sociedad", prereqs: ["s1-sociedad-1"] },
+
+        // 3° Semestre
+        { id: "s3-modelos-1", nombre: "Modelos de intervención de TO 1", semestre: 3, sct: 6, area: "to", prereqs: ["s2-habilidades-2", "s2-principios-2"] },
+        { id: "s3-habilidades-3", nombre: "Habilidades profesionales 3", semestre: 3, sct: 5, area: "to", prereqs: ["s2-habilidades-2", "s2-principios-2"] },
+        { id: "s3-curso-vida", nombre: "Curso de Vida", semestre: 3, sct: 5, area: "ciencias", prereqs: [] },
+        { id: "s3-fisiologia", nombre: "Fisiología", semestre: 3, sct: 4, area: "ciencias", prereqs: ["s2-anatomia", "s2-bioquimica", "s2-histologia"] },
+        { id: "s3-neurofisiologia", nombre: "Neurofisiología", semestre: 3, sct: 4, area: "ciencias", prereqs: ["s2-anatomia", "s2-bioquimica", "s2-histologia"] },
+        { id: "s3-sociedad-3", nombre: "Sociedad y Salud 3", semestre: 3, sct: 3, area: "sociedad", prereqs: ["s2-sociedad-2"] },
+        { id: "s3-ingles-1", nombre: "Inglés 1 / CFG", semestre: 3, sct: 3, area: "formacion", prereqs: [] },
+
+        // 4° Semestre
+        { id: "s4-modelos-2", nombre: "Modelos de intervención de TO 2", semestre: 4, sct: 5, area: "to", prereqs: [] },
+        { id: "s4-habilidades-4", nombre: "Habilidades profesionales 4", semestre: 4, sct: 4, area: "to", prereqs: [] },
+        { id: "s4-salud-mental-cv", nombre: "Salud mental en el curso de vida", semestre: 4, sct: 4, area: "ciencias", prereqs: [] },
+        { id: "s4-fisica-biomecanica", nombre: "Física y Biomecánica", semestre: 4, sct: 4, area: "ciencias", prereqs: [] },
+        { id: "s4-salud-fisica-cv", nombre: "Salud física en el curso de vida", semestre: 4, sct: 4, area: "ciencias", prereqs: [] },
+        { id: "s4-farmacologia", nombre: "Farmacología", semestre: 4, sct: 3, area: "ciencias", prereqs: [] },
+        { id: "s4-salud-publica", nombre: "Salud pública y sistemas", semestre: 4, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s4-ingles-2", nombre: "Inglés 2 / CFG", semestre: 4, sct: 3, area: "formacion", prereqs: [] },
+
+        // 5° Semestre
+        { id: "s5-estrategias-socio", nombre: "Estrategias de evaluación e intervención sociocomunitaria", semestre: 5, sct: 6, area: "to", prereqs: [] },
+        { id: "s5-practicas-socio", nombre: "Prácticas integradas sociocomunitarias", semestre: 5, sct: 4, area: "practica", prereqs: [] },
+        { id: "s5-salud-mental-com", nombre: "Salud mental comunitaria", semestre: 5, sct: 4, area: "ciencias", prereqs: [] },
+        { id: "s5-anatomia-funcional", nombre: "Anatomía funcional", semestre: 5, sct: 5, area: "ciencias", prereqs: [] },
+        { id: "s5-ddhh", nombre: "Derechos humanos, políticas y normativas", semestre: 5, sct: 5, area: "sociedad", prereqs: [] },
+        { id: "s5-salud-grupos", nombre: "Salud de grupos y comunidades", semestre: 5, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s5-ingles-3", nombre: "Inglés 3 / CFG", semestre: 5, sct: 3, area: "formacion", prereqs: [] },
+
+        // 6° Semestre
+        { id: "s6-estrategias-edu", nombre: "Estrategias de evaluación e intervención en educación", semestre: 6, sct: 6, area: "to", prereqs: [] },
+        { id: "s6-practicas-inc", nombre: "Prácticas integradas en inclusión", semestre: 6, sct: 4, area: "practica", prereqs: [] },
+        { id: "s6-ergonomia", nombre: "Ergonomía", semestre: 6, sct: 3, area: "to", prereqs: [] },
+        { id: "s6-gestion-proyectos", nombre: "Gestión y metodología de proyectos", semestre: 6, sct: 4, area: "sociedad", prereqs: [] },
+        { id: "s6-inclusion", nombre: "Inclusión de personas, grupos y comunidades", semestre: 6, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s6-investigacion-salud", nombre: "Investigación en Salud", semestre: 6, sct: 4, area: "investigacion", prereqs: [] },
+        { id: "s6-bioetica-to", nombre: "Bioética y TO", semestre: 6, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s6-ingles-4", nombre: "Inglés 4 / CFG", semestre: 6, sct: 3, area: "formacion", prereqs: [] },
+
+        // 7° Semestre
+        { id: "s7-estrategias-sm", nombre: "Estrategias de evaluación e intervención en salud mental", semestre: 7, sct: 6, area: "to", prereqs: [] },
+        { id: "s7-practicas-sm", nombre: "Prácticas integradas en salud mental", semestre: 7, sct: 4, area: "practica", prereqs: [] },
+        { id: "s7-ortesis", nombre: "Órtesis", semestre: 7, sct: 6, area: "to", prereqs: [] },
+        { id: "s7-gestion-innovacion", nombre: "Gestión, innovación y emprendimiento", semestre: 7, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s7-electivo-1", nombre: "Electivo 1", semestre: 7, sct: 3, area: "formacion", prereqs: [] },
+        { id: "s7-investigacion-to-1", nombre: "Investigación en TO 1", semestre: 7, sct: 5, area: "investigacion", prereqs: [] },
+        { id: "s7-ingles-5", nombre: "Inglés 5", semestre: 7, sct: 3, area: "formacion", prereqs: [] },
+
+        // 8° Semestre
+        { id: "s8-estrategias-sf", nombre: "Estrategias de evaluación e intervención en salud física", semestre: 8, sct: 6, area: "to", prereqs: [] },
+        { id: "s8-practicas-sf", nombre: "Prácticas integradas en salud física", semestre: 8, sct: 4, area: "practica", prereqs: [] },
+        { id: "s8-tecnologias", nombre: "Tecnologías para la inclusión", semestre: 8, sct: 5, area: "to", prereqs: [] },
+        { id: "s8-liderazgo", nombre: "Liderazgo y gestión en TO", semestre: 8, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s8-electivo-2", nombre: "Electivo 2", semestre: 8, sct: 4, area: "formacion", prereqs: [] },
+        { id: "s8-investigacion-to-2", nombre: "Investigación en TO 2", semestre: 8, sct: 5, area: "investigacion", prereqs: [] },
+        { id: "s8-ingles-6", nombre: "Inglés 6", semestre: 8, sct: 3, area: "formacion", prereqs: [] },
+
+        // 9° y 10° Semestre
+        { id: "s9-internado-1", nombre: "Internado Profesional 1", semestre: 9, sct: 24, area: "practica", prereqs: [] },
+        { id: "s9-internado-2", nombre: "Internado Profesional 2", semestre: 9, sct: 24, area: "practica", prereqs: [] },
+        { id: "s9-proyecto-titulo", nombre: "Proyecto de Título", semestre: 9, sct: 12, area: "investigacion", prereqs: [] }
+      ]
+    };
+
+    const STORAGE_KEY = "malla_uoh_to_artifact_v1";
+    let progress = (() => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+    })();
+    let activeArea = "all";
+    let searchQuery = "";
+    let clickMode = "toggle";
+    let selectedId = null;
+    let hoveredId = null;
+
+    const byId = new Map(MALLA_DATA.ramos.map(r => [r.id, r]));
+    const unlocksMap = new Map(MALLA_DATA.ramos.map(r => [r.id, []]));
+    MALLA_DATA.ramos.forEach(r => {
+      r.prereqs.forEach(pid => {
+        if (unlocksMap.has(pid)) unlocksMap.get(pid).push(r.id);
+      });
+    });
+
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0");
+      t.classList.add("opacity-100");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        t.classList.remove("opacity-100");
+        t.classList.add("opacity-0");
+      }, 2400);
+    }
+
+    function getMissingPrereqs(r) {
+      return r.prereqs.filter(pid => progress[pid] !== "aprobado");
+    }
+
+    function getStatus(r) {
+      if (progress[r.id] === "aprobado") return "aprobado";
+      if (progress[r.id] === "cursando") return "cursando";
+      return getMissingPrereqs(r).length > 0 ? "bloqueado" : "disponible";
+    }
+
+    function collectAncestors(id, set = new Set()) {
+      const r = byId.get(id);
+      if (!r) return set;
+      r.prereqs.forEach(pid => {
+        if (!set.has(pid)) {
+          set.add(pid);
+          collectAncestors(pid, set);
+        }
+      });
+      return set;
+    }
+
+    function collectDescendants(id, set = new Set()) {
+      (unlocksMap.get(id) || []).forEach(cid => {
+        if (!set.has(cid)) {
+          set.add(cid);
+          collectDescendants(cid, set);
+        }
+      });
+      return set;
+    }
+
+    function setCourseState(id, st) {
+      if (st === "pendiente") delete progress[id];
+      else progress[id] = st;
+      saveProgress();
+      render();
+    }
+
+    function cycleCourseState(id) {
+      const r = byId.get(id);
+      const st = getStatus(r);
+      if (st === "bloqueado") {
+        const missing = getMissingPrereqs(r).map(pid => byId.get(pid)?.nombre || pid);
+        selectedId = id;
+        render();
+        showToast("Bloqueado: falta aprobar " + missing.join(", "));
+        return;
+      }
+      if (st === "disponible") setCourseState(id, "cursando");
+      else if (st === "cursando") setCourseState(id, "aprobado");
+      else setCourseState(id, "pendiente");
+    }
+
+    function toggleSemester(semId) {
+      const semRamos = MALLA_DATA.ramos.filter(r => r.semestre === semId);
+      const allOk = semRamos.every(r => progress[r.id] === "aprobado");
+      semRamos.forEach(r => {
+        if (allOk) delete progress[r.id];
+        else progress[r.id] = "aprobado";
+      });
+      saveProgress();
+      render();
+    }
+
+    function renderAreaPills() {
+      const el = document.getElementById("area-pills");
+      el.innerHTML = "";
+      const mkBtn = (key, label, dotVar) => {
+        const active = activeArea === key;
+        const b = document.createElement("button");
+        b.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer transition-colors ${
+          active
+            ? "bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]"
+            : "bg-[var(--content)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]"
+        }`;
+        if (dotVar) {
+          b.innerHTML = `<span class="w-2 h-2 rounded-full inline-block" style="background:${dotVar}"></span>${label}`;
+        } else {
+          b.textContent = label;
+        }
+        b.onclick = () => {
+          activeArea = key === activeArea && key !== "all" ? "all" : key;
+          render();
+        };
+        el.appendChild(b);
+      };
+      mkBtn("all", "Todas", null);
+      Object.entries(MALLA_DATA.areas).forEach(([k, a]) => mkBtn(k, a.nombre, a.varColor));
+    }
+
+    function renderKpis() {
+      let sct = 0, ramos = 0, cursando = 0, cursandoSct = 0, disp = 0;
+      MALLA_DATA.ramos.forEach(r => {
+        const st = getStatus(r);
+        if (st === "aprobado") { sct += r.sct; ramos++; }
+        else if (st === "cursando") { cursando++; cursandoSct += r.sct; }
+        else if (st === "disponible") disp++;
+      });
+      const pct = Math.round((sct / MALLA_DATA.totalSct) * 100);
+      document.getElementById("kpi-avance").textContent = `${pct}%`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+      document.getElementById("kpi-sct").textContent = `${sct} / ${MALLA_DATA.totalSct}`;
+      document.getElementById("kpi-ramos").textContent = `${ramos} / ${MALLA_DATA.ramos.length}`;
+      document.getElementById("kpi-cursando").textContent = `${cursando} (${cursandoSct} SCT)`;
+      document.getElementById("kpi-disponibles").textContent = `${disp}`;
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      const q = searchQuery.trim().toLowerCase();
+
+      MALLA_DATA.semestres.forEach(sem => {
+        const semRamos = MALLA_DATA.ramos.filter(r => r.semestre === sem.id);
+        const semSct = semRamos.reduce((a, r) => a + r.sct, 0);
+        const semOkSct = semRamos.filter(r => progress[r.id] === "aprobado").reduce((a, r) => a + r.sct, 0);
+        const allOk = semRamos.every(r => progress[r.id] === "aprobado");
+
+        const col = document.createElement("div");
+        col.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col gap-2";
+
+        const head = document.createElement("div");
+        head.className = "bg-[var(--primary)] text-[var(--primary-foreground)] rounded-lg px-2.5 py-2 space-y-0.5";
+        head.innerHTML = `
+          <div class="flex items-center justify-between gap-1 text-xs font-bold uppercase tracking-wide">
+            <span>${sem.label}</span>
+            <button class="sem-all px-1.5 py-0.5 rounded bg-black/20 hover:bg-black/30 text-xs font-semibold cursor-pointer">
+              ${allOk ? "✓ Listo" : "✓ Todo"}
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-xs opacity-90">
+            <span>Año ${sem.year}</span>
+            <span class="tabular-nums">${semOkSct}/${semSct} SCT</span>
+          </div>
+        `;
+        head.querySelector(".sem-all").onclick = (e) => { e.stopPropagation(); toggleSemester(sem.id); };
+        col.appendChild(head);
+
+        const stack = document.createElement("div");
+        stack.className = "flex flex-col gap-2";
+
+        semRamos.forEach(r => {
+          const st = getStatus(r);
+          const area = MALLA_DATA.areas[r.area];
+          const missing = getMissingPrereqs(r);
+          const unlCount = (unlocksMap.get(r.id) || []).length;
+          const preCount = r.prereqs.length;
+
+          const card = document.createElement("div");
+          card.dataset.id = r.id;
+          let stateClasses = "bg-[var(--content)] border-[var(--border)]";
+          if (st === "aprobado") stateClasses = "bg-[var(--success)]/15 border-[var(--success)]";
+          else if (st === "cursando") stateClasses = "bg-[var(--primary)]/15 border-[var(--primary)]";
+          else if (st === "bloqueado") stateClasses = "bg-[var(--content)] border-[var(--border)] opacity-65 text-[var(--muted-foreground)]";
+
+          card.className = `course-card relative rounded-lg border border-l-4 p-2.5 flex flex-col justify-between gap-2 min-h-[88px] cursor-pointer select-none ${stateClasses}`;
+          card.style.borderLeftColor = area.varColor;
+
+          const icon = st === "aprobado" ? "✅" : st === "cursando" ? "📘" : st === "bloqueado" ? "🔒" : "○";
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-1.5">
+              <div class="text-xs font-semibold leading-snug break-words">${r.nombre}</div>
+              <span class="text-xs shrink-0">${icon}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 mt-auto">
+              <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] tabular-nums">${r.sct} SCT</span>
+              <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                ${st === "bloqueado" ? `<span>Falta ${missing.length}</span>` : ""}
+                ${preCount > 0 ? `<span title="Prerrequisitos">←${preCount}</span>` : ""}
+                ${unlCount > 0 ? `<span title="Desbloquea">→${unlCount}</span>` : ""}
+                <button class="info-btn w-5 h-5 rounded border border-[var(--border)] hover:border-[var(--primary)] hover:text-[var(--primary)] flex items-center justify-center text-xs font-bold cursor-pointer" title="Ver detalles">i</button>
+              </div>
+            </div>
+          `;
+
+          card.onmouseenter = () => { hoveredId = r.id; applyHighlights(); };
+          card.onmouseleave = () => { hoveredId = null; applyHighlights(); };
+          card.onclick = () => {
+            if (clickMode === "inspect") {
+              selectedId = selectedId === r.id ? null : r.id;
+              render();
+            } else {
+              cycleCourseState(r.id);
+            }
+          };
+          card.querySelector(".info-btn").onclick = (e) => {
+            e.stopPropagation();
+            selectedId = selectedId === r.id ? null : r.id;
+            render();
+          };
+
+          stack.appendChild(card);
+        });
+
+        col.appendChild(stack);
+        board.appendChild(col);
+      });
+      applyHighlights();
+    }
+
+    function applyHighlights() {
+      const focusId = hoveredId || selectedId;
+      const directPre = focusId ? new Set(byId.get(focusId)?.prereqs || []) : new Set();
+      const ancestors = focusId ? collectAncestors(focusId) : new Set();
+      const directUnl = focusId ? new Set(unlocksMap.get(focusId) || []) : new Set();
+      const descendants = focusId ? collectDescendants(focusId) : new Set();
+      const q = searchQuery.trim().toLowerCase();
+
+      document.querySelectorAll(".course-card").forEach(card => {
+        const id = card.dataset.id;
+        const r = byId.get(id);
+        const match = (activeArea === "all" || r.area === activeArea) && (!q || r.nombre.toLowerCase().includes(q));
+
+        card.style.outline = "";
+        card.style.outlineOffset = "";
+        card.style.opacity = match ? "" : "0.3";
+        card.querySelectorAll(".rel-badge").forEach(b => b.remove());
+
+        if (focusId) {
+          if (id === focusId) {
+            card.style.outline = "2px solid var(--primary)";
+            card.style.outlineOffset = "1px";
+            card.style.opacity = "1";
+          } else if (ancestors.has(id)) {
+            card.style.outline = "2px solid var(--warning)";
+            card.style.outlineOffset = "1px";
+            card.style.opacity = "1";
+            const badge = document.createElement("span");
+            badge.className = "rel-badge absolute -top-2 right-1.5 px-1.5 rounded-full text-xs font-bold bg-[var(--warning)] text-[var(--primary-foreground)] pointer-events-none";
+            badge.textContent = directPre.has(id) ? "REQ" : "BASE";
+            card.prepend(badge);
+          } else if (descendants.has(id)) {
+            card.style.outline = "2px solid var(--link)";
+            card.style.outlineOffset = "1px";
+            card.style.opacity = "1";
+            const badge = document.createElement("span");
+            badge.className = "rel-badge absolute -top-2 right-1.5 px-1.5 rounded-full text-xs font-bold bg-[var(--link)] text-[var(--primary-foreground)] pointer-events-none";
+            badge.textContent = directUnl.has(id) ? "ABRE" : "CADENA";
+            card.prepend(badge);
+          } else {
+            card.style.opacity = "0.3";
+          }
+        }
+      });
+    }
+
+    function renderInspector() {
+      const ws = document.getElementById("workspace");
+      const insp = document.getElementById("inspector");
+      if (!selectedId || !byId.has(selectedId)) {
+        ws.classList.remove("xl:grid-cols-[1fr_320px]");
+        insp.classList.add("hidden");
+        insp.innerHTML = "";
+        return;
+      }
+
+      ws.classList.add("xl:grid-cols-[1fr_320px]");
+      insp.classList.remove("hidden");
+
+      const r = byId.get(selectedId);
+      const area = MALLA_DATA.areas[r.area];
+      const st = getStatus(r);
+      const prereqs = r.prereqs.map(id => byId.get(id)).filter(Boolean);
+      const unlocks = (unlocksMap.get(r.id) || []).map(id => byId.get(id)).filter(Boolean);
+      const stLabels = {
+        aprobado: "Aprobado",
+        cursando: "Cursando actualmente",
+        disponible: "Disponible para inscribir",
+        bloqueado: "Bloqueado (faltan prerrequisitos)"
+      };
+
+      insp.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+          <div>
+            <h3 class="text-sm font-bold leading-snug">${r.nombre}</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              ${r.semestre === 9 ? "9° y 10° Semestre" : r.semestre + "° Semestre"} • ${r.sct} SCT • ${area.nombre}
+            </p>
+            <p class="text-xs font-semibold mt-1.5">Estado: ${stLabels[st]}</p>
+          </div>
+          <button id="close-insp" class="px-2 py-1 rounded border border-[var(--border)] text-xs cursor-pointer">✕</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Cambiar estado</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-st="pendiente" class="st-btn py-1.5 px-2 rounded-lg border text-xs font-semibold cursor-pointer ${!progress[r.id] ? "border-[var(--primary)] bg-[var(--content)]" : "border-[var(--border)] bg-[var(--card)]"}">Pendiente</button>
+            <button data-st="cursando" class="st-btn py-1.5 px-2 rounded-lg border text-xs font-semibold cursor-pointer ${progress[r.id] === "cursando" ? "border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]" : "border-[var(--border)] bg-[var(--card)]"}">Cursando</button>
+            <button data-st="aprobado" class="st-btn py-1.5 px-2 rounded-lg border text-xs font-semibold cursor-pointer ${progress[r.id] === "aprobado" ? "border-[var(--success)] bg-[var(--success)]/15 text-[var(--success)]" : "border-[var(--border)] bg-[var(--card)]"}">Aprobado</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Prerrequisitos (${prereqs.length})</div>
+          <div id="insp-pre" class="flex flex-col gap-1.5"></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Habilita / Desbloquea (${unlocks.length})</div>
+          <div id="insp-unl" class="flex flex-col gap-1.5"></div>
+        </div>
+      `;
+
+      insp.querySelector("#close-insp").onclick = () => { selectedId = null; render(); };
+      insp.querySelectorAll(".st-btn").forEach(b => {
+        b.onclick = () => setCourseState(r.id, b.dataset.st);
+      });
+
+      const preEl = insp.querySelector("#insp-pre");
+      if (prereqs.length === 0) {
+        preEl.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">Sin prerrequisitos registrados.</span>`;
+      } else {
+        prereqs.forEach(p => {
+          const ok = progress[p.id] === "aprobado";
+          const b = document.createElement("button");
+          b.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs text-left cursor-pointer";
+          b.innerHTML = `<span>${ok ? "✅" : "🔒"} ${p.nombre}</span><span class="text-[var(--muted-foreground)] shrink-0">${p.semestre}°</span>`;
+          b.onclick = () => { selectedId = p.id; render(); };
+          preEl.appendChild(b);
+        });
+      }
+
+      const unlEl = insp.querySelector("#insp-unl");
+      if (unlocks.length === 0) {
+        unlEl.innerHTML = `<span class="text-xs text-[var(--muted-foreground)]">No desbloquea ramos cargados aún.</span>`;
+      } else {
+        unlocks.forEach(u => {
+          const b = document.createElement("button");
+          b.className = "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] text-xs text-left cursor-pointer";
+          b.innerHTML = `<span>→ ${u.nombre}</span><span class="text-[var(--muted-foreground)] shrink-0">${u.semestre}°</span>`;
+          b.onclick = () => { selectedId = u.id; render(); };
+          unlEl.appendChild(b);
+        });
+      }
+    }
+
+    function render() {
+      renderAreaPills();
+      renderKpis();
+      renderBoard();
+      renderInspector();
+    }
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      applyHighlights();
+    });
+
+    const modeBtn = document.getElementById("mode-btn");
+    modeBtn.onclick = () => {
+      clickMode = clickMode === "toggle" ? "inspect" : "toggle";
+      modeBtn.textContent = clickMode === "toggle" ? "Modo: Marcar estado" : "Modo: Inspeccionar";
+    };
+
+    document.getElementById("reset-btn").onclick = () => {
+      if (Object.keys(progress).length === 0) return;
+      progress = {};
+      selectedId = null;
+      saveProgress();
+      render();
+      showToast("Progreso reiniciado");
+    };
+
+    render();
+  </script>
+</body>
+</html>
