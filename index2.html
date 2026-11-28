@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Malla Interactiva — Terapia Ocupacional UOH</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --cursando: #0284c7;
+      --cursando-bg: #f0f9ff;
+      --cursando-border: #7dd3fc;
+      --locked-bg: #f1f5f9;
+      --locked-text: #94a3b8;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.12);
+      --success-border: rgba(34, 197, 94, 0.45);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.5);
+      --cursando: #38bdf8;
+      --cursando-bg: rgba(56, 189, 248, 0.14);
+      --cursando-border: rgba(56, 189, 248, 0.45);
+      --locked-bg: #0f172a;
+      --locked-text: #64748b;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 1740px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-wrap p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-width: 112px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      min-width: 210px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .pill:hover { border-color: var(--border-strong); }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--border); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-danger { color: #ef4444; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 1280px) {
+      .workspace.has-selection {
+        grid-template-columns: 1fr 340px;
+      }
+    }
+
+    .board-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(156px, 1fr)) minmax(205px, 1.3fr);
+      gap: 10px;
+      min-width: 1420px;
+    }
+
+    .sem-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .sem-header {
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sem-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .sem-header-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    .sem-check-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .sem-check-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 9px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      min-height: 98px;
+      user-select: none;
+    }
+
+    .card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .card.status-aprobado {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .card.status-cursando {
+      background: var(--cursando-bg);
+      border-color: var(--cursando-border);
+    }
+
+    .card.status-bloqueado {
+      background: var(--locked-bg);
+      color: var(--locked-text);
+      opacity: 0.85;
+    }
+
+    .card.dimmed {
+      opacity: 0.3;
+    }
+
+    .card.hl-target {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 1px;
+      opacity: 1 !important;
+    }
+
+    .card.hl-prereq {
+      outline: 2.5px solid var(--warning);
+      outline-offset: 1px;
+      opacity: 1 !important;
+    }
+
+    .card.hl-unlocks {
+      outline: 2.5px solid var(--cursando);
+      outline-offset: 1px;
+      opacity: 1 !important;
+    }
+
+    .card-code {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .card-status-icon {
+      font-size: 13px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: auto;
+    }
+
+    .sct-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card.status-bloqueado .sct-badge {
+      color: var(--muted);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .info-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 5px;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .info-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .rel-tag {
+      position: absolute;
+      top: -8px;
+      right: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: #fff;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+    }
+    .rel-tag.prereq { background: var(--warning); }
+    .rel-tag.unlocks { background: var(--cursando); }
+
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .workspace.has-selection .inspector {
+      display: flex;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .inspector-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .state-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .state-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .state-btn.active-pendiente { border-color: var(--border-strong); background: var(--border); }
+    .state-btn.active-cursando { border-color: var(--cursando); background: var(--cursando-bg); color: var(--cursando); }
+    .state-btn.active-aprobado { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+
+    .inspector-section h4 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rel-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+    .rel-chip:hover { border-color: var(--primary); }
+
+    .sct-req-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>Malla Curricular — Terapia Ocupacional (UOH)</h1>
+        <p>Sistema SCT-Chile (1 SCT = 27 horas) • Prerrequisitos oficiales completos (Catálogo UCampus)</p>
+      </div>
+      <div class="kpis">
+        <div class="kpi" style="min-width: 170px;">
+          <div class="kpi-label">Avance de Carrera</div>
+          <div class="kpi-value" id="kpi-avance">0%</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">SCT Aprobados</div>
+          <div class="kpi-value" id="kpi-sct">0 / 301</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Ramos Aprobados</div>
+          <div class="kpi-value" id="kpi-ramos">0 / 60</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Cursando</div>
+          <div class="kpi-value" id="kpi-cursando">0 (0 SCT)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Disponibles</div>
+          <div class="kpi-value" id="kpi-disponibles">0</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <input id="search" class="search-input" type="search" placeholder="Buscar por nombre o código..." />
+        <div id="area-pills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+      <div class="toolbar-right">
+        <button id="mode-btn" class="btn btn-primary" title="Cambia qué ocurre al hacer clic en un ramo">
+          Modo: Marcar estado
+        </button>
+        <button id="theme-btn" class="btn">Tema oscuro</button>
+        <button id="reset-btn" class="btn btn-danger">Reiniciar</button>
+      </div>
+    </section>
+
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background: var(--success-bg); border-color: var(--success-border);"></span> Aprobado (✓)</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--cursando-bg); border-color: var(--cursando-border);"></span> Cursando (•)</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--surface-2);"></span> Disponible</span>
+      <span class="legend-item"><span class="swatch" style="background: var(--locked-bg);"></span> Bloqueado por prerrequisito (🔒)</span>
+      <span class="legend-item"><span class="swatch" style="border: 2px solid var(--warning); background: transparent;"></span> Prerrequisitos al pasar el mouse</span>
+      <span class="legend-item"><span class="swatch" style="border: 2px solid var(--cursando); background: transparent;"></span> Ramos que desbloquea</span>
+    </div>
+
+    <main id="workspace" class="workspace">
+      <div class="board-scroll">
+        <div id="board" class="board"></div>
+      </div>
+      <aside id="inspector" class="inspector"></aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    window.MALLA_DATA = {
+      totalSct: 301,
+      areas: {
+        to: { nombre: "Disciplinar TO e Intervención", color: "#2563eb" },
+        practica: { nombre: "Prácticas e Internado", color: "#0d9488" },
+        ciencias: { nombre: "Ciencias Biológicas y Salud", color: "#dc2626" },
+        sociedad: { nombre: "Sociedad, Ética y Gestión", color: "#d97706" },
+        investigacion: { nombre: "Investigación y Titulación", color: "#7c3aed" },
+        formacion: { nombre: "Inglés, CFG y Electivos", color: "#475569" }
+      },
+      semestres: [
+        { id: 1, label: "1° Semestre", year: 1 },
+        { id: 2, label: "2° Semestre", year: 1 },
+        { id: 3, label: "3° Semestre", year: 2 },
+        { id: 4, label: "4° Semestre", year: 2 },
+        { id: 5, label: "5° Semestre", year: 3 },
+        { id: 6, label: "6° Semestre", year: 3 },
+        { id: 7, label: "7° Semestre", year: 4 },
+        { id: 8, label: "8° Semestre", year: 4 },
+        { id: 9, label: "9° y 10° Semestre", year: 5 }
+      ],
+      ramos: [
+        // 1° Semestre (30 SCT)
+        { id: "s1-principios-1", codigo: "TOC1011", nombre: "Principios y fundamentos de TO 1", semestre: 1, sct: 6, area: "to", prereqs: [] },
+        { id: "s1-habilidades-1", codigo: "TOC1111", nombre: "Habilidades profesionales 1", semestre: 1, sct: 5, area: "to", prereqs: [] },
+        { id: "s1-etica", codigo: "TOC1811", nombre: "Ética y Bioética", semestre: 1, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s1-matematicas", codigo: "TOC1411", nombre: "Matemáticas y Bioestadística", semestre: 1, sct: 5, area: "ciencias", prereqs: [] },
+        { id: "s1-biologia", codigo: "TOC1211", nombre: "Biología", semestre: 1, sct: 5, area: "ciencias", prereqs: [] },
+        { id: "s1-sociedad-1", codigo: "SAL1011", nombre: "Sociedad y Salud 1", semestre: 1, sct: 3, area: "sociedad", prereqs: [] },
+        { id: "s1-cfg", codigo: "CFG", nombre: "CFG", semestre: 1, sct: 3, area: "formacion", prereqs: [] },
+
+        // 2° Semestre (30 SCT)
+        { id: "s2-principios-2", codigo: "TOC1012", nombre: "Principios y fundamentos de TO 2", semestre: 2, sct: 7, area: "to", prereqs: ["s1-principios-1"] },
+        { id: "s2-habilidades-2", codigo: "TOC1112", nombre: "Habilidades profesionales 2", semestre: 2, sct: 5, area: "to", prereqs: ["s1-habilidades-1"] },
+        { id: "s2-anatomia", codigo: "TOC1412", nombre: "Anatomía", semestre: 2, sct: 6, area: "ciencias", prereqs: [] },
+        { id: "s2-bioquimica", codigo: "TOC1212", nombre: "Bioquímica", semestre: 2, sct: 5, area: "ciencias", prereqs: ["s1-biologia"] },
+        { id: "s2-histologia", codigo: "TOC1312", nombre: "Histología y Embriología", semestre: 2, sct: 4, area: "ciencias", prereqs: ["s1-biologia"] },
+        { id: "s2-sociedad-2", codigo: "SAL1012", nombre: "Sociedad y Salud 2", semestre: 2, sct: 3, area: "sociedad", prereqs: ["s1-sociedad-1"] },
+
+        // 3° Semestre (30 SCT)
+        { id: "s3-modelos-1", codigo: "TOC2011", nombre: "Modelos de intervención de TO 1", semestre: 3, sct: 6, area: "to", prereqs: ["s2-principios-2", "s2-habilidades-2"] },
+        { id: "s3-habilidades-3", codigo: "TOC2111", nombre: "Habilidades profesionales 3", semestre: 3, sct: 5, area: "to", prereqs: ["s2-principios-2", "s2-habilidades-2"] },
+        { id: "s3-curso-vida", codigo: "TOC2611", nombre: "Curso de Vida", semestre: 3, sct: 5, area: "ciencias", prereqs: [] },
+        { id: "s3-fisiologia", codigo: "TOC2311", nombre: "Fisiología", semestre: 3, sct: 4, area: "ciencias", prereqs: ["s2-bioquimica", "s2-histologia", "s2-anatomia"] },
+        { id: "s3-neurofisiologia", codigo: "TOC2211", nombre: "Neurofisiología", semestre: 3, sct: 4, area: "ciencias", prereqs: ["s2-bioquimica", "s2-histologia", "s2-anatomia"] },
+        { id: "s3-sociedad-3", codigo: "SAL2011", nombre: "Sociedad y Salud 3", semestre: 3, sct: 3, area: "sociedad", prereqs: ["s2-sociedad-2"] },
+        { id: "s3-ingles-1", codigo: "ENG/CFG", nombre: "Inglés 1 / CFG", semestre: 3, sct: 3, area: "formacion", prereqs: [] },
+
+        // 4° Semestre (31 SCT)
+        { id: "s4-modelos-2", codigo: "TOC2012", nombre: "Modelos de intervención de TO 2", semestre: 4, sct: 6, area: "to", prereqs: ["s3-modelos-1", "s3-habilidades-3"] },
+        { id: "s4-habilidades-4", codigo: "TOC2112", nombre: "Habilidades profesionales 4", semestre: 4, sct: 4, area: "to", prereqs: ["s3-habilidades-3"] },
+        { id: "s4-salud-mental-cv", codigo: "TOC2612", nombre: "Salud mental en el curso de vida", semestre: 4, sct: 4, area: "ciencias", prereqs: ["s3-neurofisiologia", "s3-curso-vida"] },
+        { id: "s4-fisica-biomecanica", codigo: "TOC2412", nombre: "Física y Biomecánica", semestre: 4, sct: 4, area: "ciencias", prereqs: ["s1-matematicas", "s2-anatomia"] },
+        { id: "s4-salud-fisica-cv", codigo: "TOC2712", nombre: "Salud física en el curso de vida", semestre: 4, sct: 4, area: "ciencias", prereqs: ["s3-neurofisiologia", "s3-fisiologia", "s3-curso-vida"] },
+        { id: "s4-farmacologia", codigo: "TOC2212", nombre: "Farmacología", semestre: 4, sct: 3, area: "ciencias", prereqs: ["s2-bioquimica", "s3-neurofisiologia", "s3-fisiologia"] },
+        { id: "s4-salud-publica", codigo: "TOC2512", nombre: "Salud pública y sistemas", semestre: 4, sct: 3, area: "sociedad", prereqs: ["s3-sociedad-3"] },
+        { id: "s4-ingles-2", codigo: "ENG/CFG", nombre: "Inglés 2 / CFG", semestre: 4, sct: 3, area: "formacion", prereqs: [] },
+
+        // 5° Semestre (30 SCT)
+        { id: "s5-estrategias-socio", codigo: "TOC3011", nombre: "Estrategias de evaluación e intervención sociocomunitaria", semestre: 5, sct: 6, area: "to", prereqs: ["s4-modelos-2", "s4-salud-publica"] },
+        { id: "s5-practicas-socio", codigo: "TOC3911", nombre: "Prácticas integradas sociocomunitarias", semestre: 5, sct: 4, area: "practica", prereqs: ["s4-habilidades-4"] },
+        { id: "s5-salud-mental-com", codigo: "TOC3611", nombre: "Salud mental comunitaria", semestre: 5, sct: 4, area: "ciencias", prereqs: ["s4-modelos-2", "s4-salud-mental-cv"] },
+        { id: "s5-anatomia-funcional", codigo: "TOC3411", nombre: "Anatomía funcional", semestre: 5, sct: 5, area: "ciencias", prereqs: ["s4-fisica-biomecanica", "s4-salud-fisica-cv"] },
+        { id: "s5-ddhh", codigo: "TOC3511", nombre: "Derechos humanos, políticas y normativas", semestre: 5, sct: 5, area: "sociedad", prereqs: ["s4-salud-publica"] },
+        { id: "s5-salud-grupos", codigo: "TOC3711", nombre: "Salud de grupos y comunidades", semestre: 5, sct: 3, area: "sociedad", prereqs: ["s3-modelos-1", "s4-salud-mental-cv", "s4-salud-fisica-cv"] },
+        { id: "s5-ingles-3", codigo: "ENG1503/CFG", nombre: "Inglés 3 / CFG", semestre: 5, sct: 3, area: "formacion", prereqs: [] },
+
+        // 6° Semestre (30 SCT)
+        { id: "s6-estrategias-edu", codigo: "TOC3012", nombre: "Estrategias de evaluación e intervención en educación", semestre: 6, sct: 6, area: "to", prereqs: ["s5-estrategias-socio", "s4-farmacologia"] },
+        { id: "s6-practicas-inc", codigo: "TOC3912", nombre: "Prácticas integradas en inclusión", semestre: 6, sct: 4, area: "practica", prereqs: ["s4-habilidades-4"] },
+        { id: "s6-ergonomia", codigo: "TOC3412", nombre: "Ergonomía", semestre: 6, sct: 3, area: "to", prereqs: ["s5-anatomia-funcional"] },
+        { id: "s6-gestion-proyectos", codigo: "TOC3512", nombre: "Gestión y metodología de proyectos", semestre: 6, sct: 4, area: "sociedad", prereqs: ["s5-ddhh", "s5-salud-grupos"] },
+        { id: "s6-inclusion", codigo: "TOC3712", nombre: "Inclusión de personas, grupos y comunidades", semestre: 6, sct: 3, area: "sociedad", prereqs: ["s5-salud-mental-com", "s5-salud-grupos"] },
+        { id: "s6-investigacion-salud", codigo: "TOC3112", nombre: "Investigación en Salud", semestre: 6, sct: 4, area: "investigacion", prereqs: ["s5-ddhh", "s5-salud-grupos"] },
+        { id: "s6-bioetica-to", codigo: "TOC3812", nombre: "Bioética y TO", semestre: 6, sct: 3, area: "sociedad", prereqs: ["s1-etica"] },
+        { id: "s6-ingles-4", codigo: "ENG1504", nombre: "Inglés 4 / CFG", semestre: 6, sct: 3, area: "formacion", prereqs: ["s5-ingles-3"] },
+
+        // 7° Semestre (30 SCT)
+        { id: "s7-estrategias-sm", codigo: "TOC4011", nombre: "Estrategias de evaluación e intervención en salud mental", semestre: 7, sct: 6, area: "to", prereqs: ["s6-estrategias-edu"] },
+        { id: "s7-practicas-sm", codigo: "TOC4911", nombre: "Prácticas integradas en salud mental", semestre: 7, sct: 4, area: "practica", prereqs: ["s4-habilidades-4", "s5-practicas-socio"] },
+        { id: "s7-ortesis", codigo: "TOC4411", nombre: "Órtesis", semestre: 7, sct: 6, area: "to", prereqs: ["s5-anatomia-funcional"] },
+        { id: "s7-gestion-innovacion", codigo: "TOC4511", nombre: "Gestión, innovación y emprendimiento", semestre: 7, sct: 3, area: "sociedad", prereqs: ["s6-gestion-proyectos"] },
+        { id: "s7-electivo-1", codigo: "ELEC1", nombre: "Electivo 1", semestre: 7, sct: 3, area: "formacion", prereqs: [] },
+        { id: "s7-investigacion-to-1", codigo: "TOC4111", nombre: "Investigación en TO 1", semestre: 7, sct: 5, area: "investigacion", prereqs: ["s6-investigacion-salud", "s6-bioetica-to"] },
+        { id: "s7-ingles-5", codigo: "ENG1505", nombre: "Inglés 5", semestre: 7, sct: 3, area: "formacion", prereqs: ["s6-ingles-4"] },
+
+        // 8° Semestre (30 SCT)
+        { id: "s8-estrategias-sf", codigo: "TOC4012", nombre: "Estrategias de evaluación e intervención en salud física", semestre: 8, sct: 6, area: "to", prereqs: ["s6-estrategias-edu", "s6-ergonomia"] },
+        { id: "s8-practicas-sf", codigo: "TOC4912", nombre: "Prácticas integradas en salud física", semestre: 8, sct: 4, area: "practica", prereqs: ["s4-habilidades-4", "s7-ortesis"] },
+        { id: "s8-tecnologias", codigo: "TOC4712", nombre: "Tecnologías para la inclusión", semestre: 8, sct: 5, area: "to", prereqs: ["s6-estrategias-edu", "s6-practicas-inc", "s7-estrategias-sm"] },
+        { id: "s8-liderazgo", codigo: "TOC4512", nombre: "Liderazgo y gestión en TO", semestre: 8, sct: 3, area: "sociedad", prereqs: ["s7-gestion-innovacion"] },
+        { id: "s8-electivo-2", codigo: "ELEC2", nombre: "Electivo 2", semestre: 8, sct: 4, area: "formacion", prereqs: [] },
+        { id: "s8-investigacion-to-2", codigo: "TOC4112", nombre: "Investigación en TO 2", semestre: 8, sct: 5, area: "investigacion", prereqs: ["s7-investigacion-to-1"] },
+        { id: "s8-ingles-6", codigo: "ENG1506", nombre: "Inglés 6", semestre: 8, sct: 3, area: "formacion", prereqs: ["s7-ingles-5"] },
+
+        // 9° y 10° Semestre (60 SCT)
+        { id: "s9-internado-1", codigo: "TOC5110", nombre: "Internado Profesional 1", semestre: 9, sct: 24, area: "practica", minSct: 241, prereqs: ["s8-estrategias-sf", "s8-investigacion-to-2", "s8-liderazgo", "s8-tecnologias", "s8-practicas-sf"] },
+        { id: "s9-internado-2", codigo: "TOC5210", nombre: "Internado Profesional 2", semestre: 9, sct: 24, area: "practica", minSct: 241, prereqs: ["s8-estrategias-sf", "s8-investigacion-to-2", "s8-liderazgo", "s8-tecnologias", "s8-practicas-sf"] },
+        { id: "s9-proyecto-titulo", codigo: "TOC5912", nombre: "Proyecto de Título", semestre: 9, sct: 12, area: "investigacion", prereqs: ["s9-internado-1", "s9-internado-2"] }
+      ]
+    };
+
+    (function () {
+      const DATA = window.MALLA_DATA;
+      const STORAGE_KEY = "malla_uoh_to_progress_v1";
+      const THEME_KEY = "malla_uoh_to_theme_v1";
+
+      let progress = loadProgress();
+      let activeArea = "all";
+      let searchQuery = "";
+      let clickMode = "toggle";
+      let selectedId = null;
+      let hoveredId = null;
+
+      const byId = new Map(DATA.ramos.map((r) => [r.id, r]));
+      const unlocksMap = new Map(DATA.ramos.map((r) => [r.id, []]));
+      DATA.ramos.forEach((r) => {
+        (r.prereqs || []).forEach((pid) => {
+          if (unlocksMap.has(pid)) unlocksMap.get(pid).push(r.id);
+        });
+      });
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch {}
+      }
+
+      function getApprovedSct() {
+        return DATA.ramos
+          .filter((r) => progress[r.id] === "aprobado")
+          .reduce((acc, r) => acc + r.sct, 0);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
+      }
+
+      function getMissingPrereqs(ramo) {
+        return (ramo.prereqs || []).filter((pid) => progress[pid] !== "aprobado");
+      }
+
+      function getMissingSct(ramo) {
+        if (!ramo.minSct) return 0;
+        const cur = getApprovedSct();
+        return Math.max(0, ramo.minSct - cur);
+      }
+
+      function getStatus(ramo) {
+        if (progress[ramo.id] === "aprobado") return "aprobado";
+        if (progress[ramo.id] === "cursando") return "cursando";
+        if (getMissingPrereqs(ramo).length > 0 || getMissingSct(ramo) > 0) return "bloqueado";
+        return "disponible";
+      }
+
+      function collectAncestors(id, visited = new Set()) {
+        const r = byId.get(id);
+        if (!r) return visited;
+        (r.prereqs || []).forEach((pid) => {
+          if (!visited.has(pid)) {
+            visited.add(pid);
+            collectAncestors(pid, visited);
+          }
+        });
+        return visited;
+      }
+
+      function collectDescendants(id, visited = new Set()) {
+        (unlocksMap.get(id) || []).forEach((cid) => {
+          if (!visited.has(cid)) {
+            visited.add(cid);
+            collectDescendants(cid, visited);
+          }
+        });
+        return visited;
+      }
+
+      function setCourseState(id, nextState) {
+        const ramo = byId.get(id);
+        if (!ramo) return;
+        if (nextState === "pendiente") {
+          delete progress[id];
+        } else {
+          progress[id] = nextState;
+        }
+        saveProgress();
+        render();
+      }
+
+      function cycleCourseState(id) {
+        const ramo = byId.get(id);
+        const cur = getStatus(ramo);
+        if (cur === "bloqueado") {
+          const missing = getMissingPrereqs(ramo).map((pid) => byId.get(pid)?.nombre || pid);
+          const missSct = getMissingSct(ramo);
+          selectedId = id;
+          render();
+          const parts = [];
+          if (missing.length) parts.push("aprobar " + missing.join(", "));
+          if (missSct > 0) parts.push(`completar ${ramo.minSct} SCT (faltan ${missSct})`);
+          showToast("Bloqueado: falta " + parts.join(" y "));
+          return;
+        }
+        if (cur === "disponible") {
+          setCourseState(id, "cursando");
+        } else if (cur === "cursando") {
+          setCourseState(id, "aprobado");
+        } else {
+          setCourseState(id, "pendiente");
+        }
+      }
+
+      function toggleSemesterAll(semId) {
+        const semRamos = DATA.ramos.filter((r) => r.semestre === semId);
+        const allApproved = semRamos.every((r) => progress[r.id] === "aprobado");
+        semRamos.forEach((r) => {
+          if (allApproved) delete progress[r.id];
+          else progress[r.id] = "aprobado";
+        });
+        saveProgress();
+        render();
+      }
+
+      function renderAreaPills() {
+        const container = document.getElementById("area-pills");
+        container.innerHTML = "";
+        const allBtn = document.createElement("button");
+        allBtn.className = `pill ${activeArea === "all" ? "active" : ""}`;
+        allBtn.textContent = "Todas";
+        allBtn.onclick = () => { activeArea = "all"; render(); };
+        container.appendChild(allBtn);
+
+        Object.entries(DATA.areas).forEach(([key, area]) => {
+          const btn = document.createElement("button");
+          btn.className = `pill ${activeArea === key ? "active" : ""}`;
+          btn.innerHTML = `<span class="dot" style="background:${area.color}"></span>${area.nombre}`;
+          btn.onclick = () => {
+            activeArea = activeArea === key ? "all" : key;
+            render();
+          };
+          container.appendChild(btn);
+        });
+      }
+
+      function renderKpis() {
+        let sctAprob = 0;
+        let ramosAprob = 0;
+        let cursandoCount = 0;
+        let cursandoSct = 0;
+        let disponiblesCount = 0;
+
+        DATA.ramos.forEach((r) => {
+          const st = getStatus(r);
+          if (st === "aprobado") {
+            sctAprob += r.sct;
+            ramosAprob += 1;
+          } else if (st === "cursando") {
+            cursandoCount += 1;
+            cursandoSct += r.sct;
+          } else if (st === "disponible") {
+            disponiblesCount += 1;
+          }
+        });
+
+        const pct = Math.round((sctAprob / DATA.totalSct) * 100);
+        document.getElementById("kpi-avance").textContent = `${pct}%`;
+        document.getElementById("progress-fill").style.width = `${pct}%`;
+        document.getElementById("kpi-sct").textContent = `${sctAprob} / ${DATA.totalSct}`;
+        document.getElementById("kpi-ramos").textContent = `${ramosAprob} / ${DATA.ramos.length}`;
+        document.getElementById("kpi-cursando").textContent = `${cursandoCount} (${cursandoSct} SCT)`;
+        document.getElementById("kpi-disponibles").textContent = `${disponiblesCount}`;
+      }
+
+      function renderBoard() {
+        const board = document.getElementById("board");
+        board.innerHTML = "";
+        const query = searchQuery.trim().toLowerCase();
+
+        DATA.semestres.forEach((sem) => {
+          const semRamos = DATA.ramos.filter((r) => r.semestre === sem.id);
+          const semTotalSct = semRamos.reduce((acc, r) => acc + r.sct, 0);
+          const semAprobSct = semRamos
+            .filter((r) => progress[r.id] === "aprobado")
+            .reduce((acc, r) => acc + r.sct, 0);
+          const allSemApproved = semRamos.every((r) => progress[r.id] === "aprobado");
+
+          const col = document.createElement("div");
+          col.className = "sem-col";
+
+          const header = document.createElement("div");
+          header.className = "sem-header";
+          header.innerHTML = `
+            <div class="sem-header-top">
+              <span>${sem.label}</span>
+              <button class="sem-check-btn" title="${allSemApproved ? "Desmarcar semestre" : "Marcar semestre completo aprobado"}">
+                ${allSemApproved ? "✓ Listo" : "✓ Todo"}
+              </button>
+            </div>
+            <div class="sem-header-sub">
+              <span>Año ${sem.year}</span>
+              <span>${semAprobSct} / ${semTotalSct} SCT</span>
+            </div>
+          `;
+          header.querySelector(".sem-check-btn").onclick = (e) => {
+            e.stopPropagation();
+            toggleSemesterAll(sem.id);
+          };
+          col.appendChild(header);
+
+          const stack = document.createElement("div");
+          stack.className = "cards-stack";
+
+          semRamos.forEach((ramo) => {
+            const st = getStatus(ramo);
+            const area = DATA.areas[ramo.area];
+            const missing = getMissingPrereqs(ramo);
+            const missSct = getMissingSct(ramo);
+            const unlocksCount = (unlocksMap.get(ramo.id) || []).length;
+            const prereqCount = (ramo.prereqs || []).length;
+
+            const card = document.createElement("div");
+            card.className = `card status-${st}`;
+            card.style.borderLeftColor = area.color;
+
+            let statusIcon = "○";
+            if (st === "aprobado") statusIcon = "✅";
+            else if (st === "cursando") statusIcon = "📘";
+            else if (st === "bloqueado") statusIcon = "🔒";
+
+            const faltaLabel = missing.length > 0
+              ? `Falta ${missing.length}`
+              : (missSct > 0 ? `Faltan ${missSct} SCT` : "");
+
+            card.innerHTML = `
+              <div>
+                <div class="card-code">${ramo.codigo || ""}</div>
+                <div class="card-top">
+                  <div class="card-title">${ramo.nombre}</div>
+                  <span class="card-status-icon">${statusIcon}</span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="sct-badge">${ramo.sct} SCT</span>
+                <div class="card-meta">
+                  ${st === "bloqueado" && faltaLabel ? `<span>${faltaLabel}</span>` : ""}
+                  ${prereqCount > 0 ? `<span title="Prerrequisitos">←${prereqCount}</span>` : ""}
+                  ${unlocksCount > 0 ? `<span title="Ramos que habilita">→${unlocksCount}</span>` : ""}
+                  <button class="info-btn" title="Ver detalle y prerrequisitos">i</button>
+                </div>
+              </div>
+            `;
+
+            card.onmouseenter = () => { hoveredId = ramo.id; updateHoverHighlights(); };
+            card.onmouseleave = () => { hoveredId = null; updateHoverHighlights(); };
+            card.onclick = () => {
+              if (clickMode === "inspect") {
+                selectedId = selectedId === ramo.id ? null : ramo.id;
+                render();
+              } else {
+                cycleCourseState(ramo.id);
+              }
+            };
+            card.querySelector(".info-btn").onclick = (e) => {
+              e.stopPropagation();
+              selectedId = selectedId === ramo.id ? null : ramo.id;
+              render();
+            };
+
+            card.dataset.id = ramo.id;
+            stack.appendChild(card);
+          });
+
+          col.appendChild(stack);
+          board.appendChild(col);
+        });
+        updateHoverHighlights();
+      }
+
+      function updateHoverHighlights() {
+        const focusId = hoveredId || selectedId;
+        const focusDirectPrereqs = focusId ? new Set(byId.get(focusId)?.prereqs || []) : new Set();
+        const focusAncestors = focusId ? collectAncestors(focusId) : new Set();
+        const focusDirectUnlocks = focusId ? new Set(unlocksMap.get(focusId) || []) : new Set();
+        const focusDescendants = focusId ? collectDescendants(focusId) : new Set();
+        const query = searchQuery.trim().toLowerCase();
+
+        document.querySelectorAll(".card").forEach((card) => {
+          const id = card.dataset.id;
+          const ramo = byId.get(id);
+          const matchesFilter =
+            (activeArea === "all" || ramo.area === activeArea) &&
+            (!query || ramo.nombre.toLowerCase().includes(query) || (ramo.codigo || "").toLowerCase().includes(query));
+
+          card.classList.remove("hl-target", "hl-prereq", "hl-unlocks", "dimmed");
+          card.querySelectorAll(".rel-tag").forEach((t) => t.remove());
+
+          if (!matchesFilter) card.classList.add("dimmed");
+
+          if (focusId) {
+            if (id === focusId) {
+              card.classList.add("hl-target");
+            } else if (focusAncestors.has(id)) {
+              card.classList.add("hl-prereq");
+              const tag = document.createElement("span");
+              tag.className = "rel-tag prereq";
+              tag.textContent = focusDirectPrereqs.has(id) ? "REQ" : "BASE";
+              card.prepend(tag);
+            } else if (focusDescendants.has(id)) {
+              card.classList.add("hl-unlocks");
+              const tag = document.createElement("span");
+              tag.className = "rel-tag unlocks";
+              tag.textContent = focusDirectUnlocks.has(id) ? "ABRE" : "CADENA";
+              card.prepend(tag);
+            } else {
+              card.classList.add("dimmed");
+            }
+          }
+        });
+      }
+
+      function renderInspector() {
+        const workspace = document.getElementById("workspace");
+        const inspector = document.getElementById("inspector");
+
+        if (!selectedId || !byId.has(selectedId)) {
+          workspace.classList.remove("has-selection");
+          inspector.innerHTML = "";
+          return;
+        }
+
+        workspace.classList.add("has-selection");
+        const ramo = byId.get(selectedId);
+        const area = DATA.areas[ramo.area];
+        const st = getStatus(ramo);
+        const prereqs = (ramo.prereqs || []).map((id) => byId.get(id)).filter(Boolean);
+        const unlocks = (unlocksMap.get(ramo.id) || []).map((id) => byId.get(id)).filter(Boolean);
+        const aprobSct = getApprovedSct();
+
+        const statusLabel = {
+          aprobado: "Aprobado",
+          cursando: "Cursando actualmente",
+          disponible: "Disponible para inscribir",
+          bloqueado: "Bloqueado (faltan requisitos)"
+        }[st];
+
+        inspector.innerHTML = `
+          <div class="inspector-header">
+            <div>
+              <div class="card-code" style="margin-bottom:2px;">${ramo.codigo || ""}</div>
+              <h3 class="inspector-title">${ramo.nombre}</h3>
+              <p class="inspector-sub">
+                ${ramo.semestre === 9 ? "9° y 10° Semestre" : ramo.semestre + "° Semestre"} • ${ramo.sct} SCT • ${area.nombre}
+              </p>
+              <p class="inspector-sub" style="margin-top:6px; font-weight:600; color: var(--text);">Estado: ${statusLabel}</p>
+            </div>
+            <button id="close-inspector" class="btn" style="padding:4px 8px;">✕</button>
+          </div>
+
+          <div class="inspector-section">
+            <h4>Cambiar estado</h4>
+            <div class="state-buttons">
+              <button class="state-btn ${!progress[ramo.id] ? "active-pendiente" : ""}" data-st="pendiente">Pendiente</button>
+              <button class="state-btn ${progress[ramo.id] === "cursando" ? "active-cursando" : ""}" data-st="cursando">Cursando</button>
+              <button class="state-btn ${progress[ramo.id] === "aprobado" ? "active-aprobado" : ""}" data-st="aprobado">Aprobado</button>
+            </div>
+          </div>
+
+          ${ramo.minSct ? `
+          <div class="inspector-section">
+            <h4>Créditos requeridos</h4>
+            <div class="sct-req-box">
+              <span>${aprobSct >= ramo.minSct ? "✅" : "🔒"} Mínimo ${ramo.minSct} SCT (CR${ramo.minSct})</span>
+              <strong>${aprobSct} / ${ramo.minSct}</strong>
+            </div>
+          </div>
+          ` : ""}
+
+          <div class="inspector-section">
+            <h4>Prerrequisitos (${prereqs.length})</h4>
+            <div class="chip-list" id="insp-prereqs"></div>
+          </div>
+
+          <div class="inspector-section">
+            <h4>Habilita / Desbloquea (${unlocks.length})</h4>
+            <div class="chip-list" id="insp-unlocks"></div>
+          </div>
+        `;
+
+        inspector.querySelector("#close-inspector").onclick = () => {
+          selectedId = null;
+          render();
+        };
+
+        inspector.querySelectorAll(".state-btn").forEach((btn) => {
+          btn.onclick = () => setCourseState(ramo.id, btn.dataset.st);
+        });
+
+        const prereqList = inspector.querySelector("#insp-prereqs");
+        if (prereqs.length === 0) {
+          prereqList.innerHTML = `<span style="font-size:12px; color:var(--muted);">Sin prerrequisitos directos.</span>`;
+        } else {
+          prereqs.forEach((p) => {
+            const ok = progress[p.id] === "aprobado";
+            const chip = document.createElement("button");
+            chip.className = "rel-chip";
+            chip.innerHTML = `<span>${ok ? "✅" : "🔒"} ${p.nombre}</span><span style="color:var(--muted); font-size:11px;">${p.semestre}°</span>`;
+            chip.onclick = () => { selectedId = p.id; render(); };
+            prereqList.appendChild(chip);
+          });
+        }
+
+        const unlockList = inspector.querySelector("#insp-unlocks");
+        if (unlocks.length === 0) {
+          unlockList.innerHTML = `<span style="font-size:12px; color:var(--muted);">Ramo terminal (no abre otros ramos).</span>`;
+        } else {
+          unlocks.forEach((u) => {
+            const chip = document.createElement("button");
+            chip.className = "rel-chip";
+            chip.innerHTML = `<span>→ ${u.nombre}</span><span style="color:var(--muted); font-size:11px;">${u.semestre}°</span>`;
+            chip.onclick = () => { selectedId = u.id; render(); };
+            unlockList.appendChild(chip);
+          });
+        }
+      }
+
+      function render() {
+        renderAreaPills();
+        renderKpis();
+        renderBoard();
+        renderInspector();
+      }
+
+      document.getElementById("search").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        updateHoverHighlights();
+      });
+
+      const modeBtn = document.getElementById("mode-btn");
+      modeBtn.onclick = () => {
+        clickMode = clickMode === "toggle" ? "inspect" : "toggle";
+        modeBtn.textContent = clickMode === "toggle" ? "Modo: Marcar estado" : "Modo: Inspeccionar";
+      };
+
+      const themeBtn = document.getElementById("theme-btn");
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle("dark", dark);
+        themeBtn.textContent = dark ? "Tema claro" : "Tema oscuro";
+        try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {}
+      }
+      const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch { return null; } })();
+      applyTheme(savedTheme === "dark");
+      themeBtn.onclick = () => applyTheme(!document.documentElement.classList.contains("dark"));
+
+      document.getElementById("reset-btn").onclick = () => {
+        if (Object.keys(progress).length === 0) return;
+        progress = {};
+        selectedId = null;
+        saveProgress();
+        render();
+        showToast("Progreso reiniciado");
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
